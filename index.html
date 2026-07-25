@@ -201,6 +201,7 @@
     letter-spacing: -1px;
     line-height: 1;
     margin-bottom: 12px;
+    white-space: pre-wrap;
   }
 
   .card-back .card-word {
@@ -871,6 +872,7 @@
         <div class="card-face card-front">
           <div class="card-label">toki pona</div>
           <div class="card-word" id="cardWord">pona</div>
+          <div id="cardExample" style="margin-top:12px;color:var(--neon-orange);font-family:'Space Mono',monospace;font-size:clamp(0.85rem,3vw,1.1rem);font-style:italic;opacity:0.85;display:none;"></div>
           <div class="card-hint">tap to reveal meaning</div>
         </div>
         <div class="card-face card-back">
@@ -1014,13 +1016,13 @@
         <div class="card-inner" id="grammarCardInner">
           <div class="card-face card-front" style="border-color:rgba(155,111,255,0.2);box-shadow:0 0 30px rgba(155,111,255,0.05);">
             <div class="card-label">grammar</div>
-            <div class="card-word" id="grammarCardText" style="color:var(--neon-yellow);text-shadow:0 0 20px var(--neon-yellow);font-size:clamp(1rem,3.5vw,1.5rem);line-height:1.5;white-space:pre-wrap;"></div>
+            <div class="card-word" id="grammarCardText" style="color:var(--neon-yellow);text-shadow:0 0 20px var(--neon-yellow);font-size:clamp(0.8rem,2vw,1rem);line-height:1.5;white-space:pre-wrap;"></div>
             <div id="grammarCardExample" style="margin-top:12px;color:var(--neon-orange);font-family:'Space Mono',monospace;font-size:clamp(0.85rem,3vw,1.1rem);font-style:italic;opacity:0.85;"></div>
             <div class="card-hint" style="margin-top:12px;">tap to reveal translation</div>
           </div>
           <div class="card-face card-back" style="border-color:rgba(155,111,255,0.2);box-shadow:0 0 30px rgba(155,111,255,0.05);">
             <div class="card-label">translation / explanation</div>
-            <div class="card-word" id="grammarCardTranslation" style="color:var(--neon-orange);text-shadow:0 0 20px var(--neon-orange);font-size:clamp(1rem,3.5vw,1.5rem);line-height:1.5;white-space:pre-wrap;"></div>
+            <div class="card-word" id="grammarCardTranslation" style="color:var(--neon-orange);text-shadow:0 0 20px var(--neon-orange);font-size:clamp(0.85rem,2.5vw,1.1rem);line-height:1.5;white-space:pre-wrap;"></div>
           </div>
         </div>
       </div>
@@ -1229,7 +1231,7 @@
     const allCards = [
       ...(deckFilters.words ? words.map(w => ({ type: 'word', front: w.toki, back: w.meaning, category: w.category })) : []),
       ...(deckFilters.sentences ? sentences.map(s => ({ type: 'sentence', front: s.toki, back: s.translation, category: 'sentence' })) : []),
-      ...(deckFilters.grammar ? rules.map(r => ({ type: 'rule', front: r.rule, back: r.translation, category: 'rule' })) : []),
+      ...(deckFilters.grammar ? rules.map(r => ({ type: 'rule', front: r.rule, back: r.translation, category: 'rule', example: r.example })) : []),
     ];
     if (allCards.length === 0) {
       document.getElementById('cardScene').style.display = 'none';
@@ -1268,6 +1270,14 @@
     document.getElementById('cardWord').style.textShadow = `0 0 20px ${typeColors[w.type]}`;
     document.getElementById('cardWord').style.fontSize = w.type === 'word' ? 'clamp(1.1rem, 3vw, 1.5rem)' : 'clamp(0.8rem, 2vw, 1rem)';
     document.getElementById('cardWord').style.lineHeight = w.type === 'word' ? '1' : '1.5';
+    const cardExampleEl = document.getElementById('cardExample');
+    if (w.example) {
+      cardExampleEl.textContent = w.example;
+      cardExampleEl.style.display = '';
+    } else {
+      cardExampleEl.textContent = '';
+      cardExampleEl.style.display = 'none';
+    }
     document.getElementById('cardMeaning').textContent = w.back;
     document.getElementById('cardMeaning').style.fontSize = 'clamp(0.85rem, 2.5vw, 1.1rem)';
     document.getElementById('cardCategory').textContent = w.category;
