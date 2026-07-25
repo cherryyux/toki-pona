@@ -801,6 +801,36 @@
   <!-- MAIN APP -->
   <div class="app-wrapper" id="appWrapper">
 
+  <!-- AUTH BAR -->
+  <div id="guestBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;font-size:0.62rem;color:var(--muted2);">
+    <span>browsing as guest — your progress won't be saved</span>
+    <button onclick="openAuthForm()" style="background:none;border:1px solid rgba(123,143,255,0.4);color:var(--neon-cyan);border-radius:8px;padding:6px 10px;font-family:'Space Mono',monospace;font-size:0.6rem;cursor:pointer;white-space:nowrap;">log in — it's free</button>
+  </div>
+
+  <div id="loggedInBar" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;font-size:0.62rem;color:var(--muted2);">
+    <span>logged in as <span id="loggedInUsername" style="color:var(--neon-green);"></span></span>
+    <button onclick="logOut()" style="background:none;border:1px solid var(--border);color:var(--muted2);border-radius:8px;padding:6px 10px;font-family:'Space Mono',monospace;font-size:0.6rem;cursor:pointer;">log out</button>
+  </div>
+
+  <div id="authForm" style="display:none;padding:14px;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;">
+    <div class="input-group" id="authUsernameGroup">
+      <label class="input-label">username</label>
+      <input class="input-field" id="authUsername" placeholder="e.g. jan_pona" />
+    </div>
+    <div class="input-group">
+      <label class="input-label">email</label>
+      <input class="input-field" id="authEmail" type="email" placeholder="you@example.com" />
+    </div>
+    <div class="input-group">
+      <label class="input-label">password</label>
+      <input class="input-field" id="authPassword" type="password" placeholder="password" />
+    </div>
+    <button class="btn-add" id="authSubmitBtn" onclick="handleAuthSubmit()">+ sign up (it's free)</button>
+    <div style="text-align:center;margin-top:6px;">
+      <span id="authToggleText" style="font-size:0.62rem;color:var(--muted2);cursor:pointer;text-decoration:underline;" onclick="toggleAuthMode()">already have an account? log in</span>
+    </div>
+  </div>
+
   <!-- FLASHCARD MODE -->
   <div class="flashcard-section" id="flashSection">
 
@@ -932,15 +962,18 @@
   <div class="add-section" id="sentencesSection">
 
     <!-- Add sentence form -->
-    <div class="input-group">
-      <label class="input-label">toki pona sentence</label>
-      <input class="input-field" id="inputSentenceToki" placeholder="e.g. mi moku e telo" />
+    <div id="sentenceAddNotice" style="display:none;font-size:0.62rem;color:var(--muted2);padding:10px 0;">only the deck admin can add new sentences</div>
+    <div id="sentenceAddForm">
+      <div class="input-group">
+        <label class="input-label">toki pona sentence</label>
+        <input class="input-field" id="inputSentenceToki" placeholder="e.g. mi moku e telo" />
+      </div>
+      <div class="input-group">
+        <label class="input-label">english translation</label>
+        <input class="input-field" id="inputSentenceEn" placeholder="e.g. I drink water" />
+      </div>
+      <button class="btn-add" onclick="addSentence()">+ add sentence</button>
     </div>
-    <div class="input-group">
-      <label class="input-label">english translation</label>
-      <input class="input-field" id="inputSentenceEn" placeholder="e.g. I drink water" />
-    </div>
-    <button class="btn-add" onclick="addSentence()">+ add sentence</button>
 
     <!-- Sentence flashcards -->
     <div id="sentenceDeckArea" style="margin-top:28px; display:none;">
@@ -989,19 +1022,22 @@
   <!-- RULES MODE -->
   <div class="add-section" id="grammarSection">
 
-    <div class="input-group">
-      <label class="input-label">grammar rule</label>
-      <input class="input-field" id="inputRuleText" placeholder="e.g. Use 'e' to mark the direct object" />
+    <div id="grammarAddNotice" style="display:none;font-size:0.62rem;color:var(--muted2);padding:10px 0;">only the deck admin can add new rules</div>
+    <div id="grammarAddForm">
+      <div class="input-group">
+        <label class="input-label">grammar rule</label>
+        <input class="input-field" id="inputRuleText" placeholder="e.g. Use 'e' to mark the direct object" />
+      </div>
+      <div class="input-group">
+        <label class="input-label">example sentence / word</label>
+        <input class="input-field" id="inputRuleExample" placeholder="e.g. mi moku e telo" />
+      </div>
+      <div class="input-group">
+        <label class="input-label">translation / explanation</label>
+        <input class="input-field" id="inputRuleTranslation" placeholder="e.g. I drink water — 'e' comes after the verb" />
+      </div>
+      <button class="btn-add" onclick="addGrammar()" style="border-color:rgba(155,111,255,0.4);color:var(--neon-yellow);background:rgba(155,111,255,0.05);">+ add rule</button>
     </div>
-    <div class="input-group">
-      <label class="input-label">example sentence / word</label>
-      <input class="input-field" id="inputRuleExample" placeholder="e.g. mi moku e telo" />
-    </div>
-    <div class="input-group">
-      <label class="input-label">translation / explanation</label>
-      <input class="input-field" id="inputRuleTranslation" placeholder="e.g. I drink water — 'e' comes after the verb" />
-    </div>
-    <button class="btn-add" onclick="addGrammar()" style="border-color:rgba(155,111,255,0.4);color:var(--neon-yellow);background:rgba(155,111,255,0.05);">+ add rule</button>
 
     <div id="grammarDeckArea" style="margin-top:28px; display:none;">
       <div class="progress-wrap">
@@ -1048,26 +1084,29 @@
 
   <!-- ADD WORDS MODE -->
   <div class="add-section" id="addSection">
-    <div class="input-group">
-      <label class="input-label">toki pona word</label>
-      <input class="input-field" id="inputToki" placeholder="e.g. telo" />
+    <div id="wordAddNotice" style="display:none;font-size:0.62rem;color:var(--muted2);padding:10px 0;">only the deck admin can add new words</div>
+    <div id="wordAddForm">
+      <div class="input-group">
+        <label class="input-label">toki pona word</label>
+        <input class="input-field" id="inputToki" placeholder="e.g. telo" />
+      </div>
+      <div class="input-group">
+        <label class="input-label">english meaning</label>
+        <input class="input-field" id="inputMeaning" placeholder="e.g. water, liquid, fluid" />
+      </div>
+      <div class="input-group">
+        <label class="input-label">category</label>
+        <select class="select-field" id="inputCategory">
+          <option value="noun">noun</option>
+          <option value="verb">verb</option>
+          <option value="adjective">adjective</option>
+          <option value="preposition">preposition</option>
+          <option value="particle">particle</option>
+          <option value="other">other</option>
+        </select>
+      </div>
+      <button class="btn-add" onclick="addWord()">+ add word to deck</button>
     </div>
-    <div class="input-group">
-      <label class="input-label">english meaning</label>
-      <input class="input-field" id="inputMeaning" placeholder="e.g. water, liquid, fluid" />
-    </div>
-    <div class="input-group">
-      <label class="input-label">category</label>
-      <select class="select-field" id="inputCategory">
-        <option value="noun">noun</option>
-        <option value="verb">verb</option>
-        <option value="adjective">adjective</option>
-        <option value="preposition">preposition</option>
-        <option value="particle">particle</option>
-        <option value="other">other</option>
-      </select>
-    </div>
-    <button class="btn-add" onclick="addWord()">+ add word to deck</button>
 
     <!-- Word-only flashcard deck -->
     <div id="wordDeckArea" style="margin-top:28px;display:none;">
@@ -1166,6 +1205,90 @@
     return [...arr].sort(() => Math.random() - 0.5);
   }
 
+  // ── AUTH ─────────────────────────────────────────────────
+  let currentUser = null;
+  let isAdmin = false;
+  let authMode = 'signup';
+  let progressMap = {};
+
+  function progressKey(type, id) { return `${type}:${id}`; }
+
+  async function loadProgress() {
+    progressMap = {};
+    if (!currentUser) return;
+    const { data } = await sb.from('progress').select('card_type,card_id,status').eq('user_id', currentUser.id);
+    (data || []).forEach(p => { progressMap[progressKey(p.card_type, p.card_id)] = p.status; });
+  }
+
+  async function saveProgress(cardType, cardId, status) {
+    if (!currentUser || !cardId) return;
+    progressMap[progressKey(cardType, cardId)] = status;
+    await sb.from('progress').upsert(
+      { user_id: currentUser.id, card_type: cardType, card_id: cardId, status },
+      { onConflict: 'user_id,card_type,card_id' }
+    );
+  }
+
+  function renderAuthWidget() {
+    document.getElementById('guestBanner').style.display = currentUser ? 'none' : 'flex';
+    document.getElementById('loggedInBar').style.display = currentUser ? 'flex' : 'none';
+    if (currentUser) {
+      document.getElementById('loggedInUsername').textContent = currentUser.user_metadata?.username || currentUser.email;
+      document.getElementById('authForm').style.display = 'none';
+    }
+    ['word', 'sentence', 'grammar'].forEach(k => {
+      document.getElementById(k + 'AddForm').style.display = isAdmin ? '' : 'none';
+      document.getElementById(k + 'AddNotice').style.display = isAdmin ? 'none' : 'block';
+    });
+  }
+
+  function openAuthForm() {
+    document.getElementById('authForm').style.display = 'block';
+  }
+
+  function toggleAuthMode() {
+    authMode = authMode === 'signup' ? 'login' : 'signup';
+    document.getElementById('authUsernameGroup').style.display = authMode === 'signup' ? 'block' : 'none';
+    document.getElementById('authSubmitBtn').textContent = authMode === 'signup' ? "+ sign up (it's free)" : '→ log in';
+    document.getElementById('authToggleText').textContent = authMode === 'signup' ? 'already have an account? log in' : "need an account? sign up — it's free";
+  }
+
+  async function handleAuthSubmit() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    if (!email || !password) { showToast('fill in email and password!'); return; }
+    if (authMode === 'signup') {
+      const username = document.getElementById('authUsername').value.trim();
+      if (!username) { showToast('pick a username!'); return; }
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+      if (error) { showToast(error.message); return; }
+      if (!data.session) {
+        showToast('check your email to confirm your account, then log in 🌱');
+        toggleAuthMode();
+        return;
+      }
+      showToast(`welcome, ${username}! 🌱`);
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { showToast(error.message); return; }
+      showToast('welcome back! 🌱');
+    }
+    document.getElementById('authEmail').value = '';
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authUsername').value = '';
+    document.getElementById('authForm').style.display = 'none';
+  }
+
+  async function logOut() {
+    await sb.auth.signOut();
+    showToast('logged out');
+  }
+
+  function requireAdmin() {
+    if (!isAdmin) { showToast('only the deck admin can edit the shared deck'); return false; }
+    return true;
+  }
+
   // ── LOAD FROM SUPABASE ──────────────────────────────────
   async function loadAll() {
     showToast('loading your deck...');
@@ -1229,9 +1352,9 @@
   // ── FLASHCARD ───────────────────────────────────────────
   function initDeck() {
     const allCards = [
-      ...(deckFilters.words ? words.map(w => ({ type: 'word', front: w.toki, back: w.meaning, category: w.category })) : []),
-      ...(deckFilters.sentences ? sentences.map(s => ({ type: 'sentence', front: s.toki, back: s.translation, category: 'sentence' })) : []),
-      ...(deckFilters.grammar ? rules.map(r => ({ type: 'rule', front: r.rule, back: r.translation, category: 'rule', example: r.example })) : []),
+      ...(deckFilters.words ? words.map(w => ({ type: 'word', id: w.id, front: w.toki, back: w.meaning, category: w.category })) : []),
+      ...(deckFilters.sentences ? sentences.map(s => ({ type: 'sentence', id: s.id, front: s.toki, back: s.translation, category: 'sentence' })) : []),
+      ...(deckFilters.grammar ? rules.map(r => ({ type: 'rule', id: r.id, front: r.rule, back: r.translation, category: 'rule', example: r.example })) : []),
     ];
     if (allCards.length === 0) {
       document.getElementById('cardScene').style.display = 'none';
@@ -1316,6 +1439,8 @@
 
   function answer(didKnow) {
     if (didKnow) known++; else dontKnow++;
+    const card = deck[currentIndex];
+    if (card) saveProgress(card.type, card.id, didKnow ? 'known' : 'learning');
     currentIndex++;
     updateStats();
     updateCard();
@@ -1403,6 +1528,7 @@
 
   // ── ADD / EDIT / DELETE WORDS ───────────────────────────
   async function addWord() {
+    if (!requireAdmin()) return;
     const toki = document.getElementById('inputToki').value.trim().toLowerCase();
     const meaning = document.getElementById('inputMeaning').value.trim();
     const category = document.getElementById('inputCategory').value;
@@ -1419,6 +1545,7 @@
   }
 
   async function deleteWord(id, toki) {
+    if (!requireAdmin()) return;
     await sb.from('words').delete().eq('id', id);
     words = words.filter(w => w.id !== id);
     renderWordList();
@@ -1427,6 +1554,7 @@
   }
 
   function editWord(id) {
+    if (!requireAdmin()) return;
     const w = words.find(w => w.id === id);
     if (!w) return;
     document.getElementById('inputToki').value = w.toki;
@@ -1440,6 +1568,7 @@
   }
 
   async function updateWord(id, toki) {
+    if (!requireAdmin()) return;
     const meaning = document.getElementById('inputMeaning').value.trim();
     const category = document.getElementById('inputCategory').value;
     if (!meaning) { showToast('meaning cannot be empty!'); return; }
@@ -1456,6 +1585,11 @@
     showToast(`"${toki}" updated!`);
   }
 
+  function knownTag(type, id) {
+    return progressMap[progressKey(type, id)] === 'known'
+      ? '<span style="color:var(--neon-cyan);font-size:0.55rem;margin-left:6px;">✓ known</span>' : '';
+  }
+
   function renderWordList() {
     const list = document.getElementById('wordList');
     list.innerHTML = '';
@@ -1463,10 +1597,12 @@
       const item = document.createElement('div');
       item.className = 'word-item';
       item.innerHTML = `
-        <span><span class="word-item-toki">${w.toki}</span> <span class="word-item-en">— ${w.meaning}</span></span>
+        <span><span class="word-item-toki">${w.toki}</span> <span class="word-item-en">— ${w.meaning}</span>${knownTag('word', w.id)}</span>
         <span style="display:flex;gap:4px;">
+          ${isAdmin ? `
           <button class="btn-delete" title="edit" onclick="editWord('${w.id}')" style="color:var(--neon-cyan);">✎</button>
           <button class="btn-delete" title="delete" onclick="deleteWord('${w.id}','${w.toki}')">✕</button>
+          ` : ''}
         </span>
       `;
       list.appendChild(item);
@@ -1480,6 +1616,7 @@
   let sentFlipped = false;
 
   async function addSentence() {
+    if (!requireAdmin()) return;
     const toki = document.getElementById('inputSentenceToki').value.trim();
     const translation = document.getElementById('inputSentenceEn').value.trim();
     if (!toki || !translation) { showToast('fill in both fields!'); return; }
@@ -1494,6 +1631,7 @@
   }
 
   async function deleteSentence(id) {
+    if (!requireAdmin()) return;
     await sb.from('sentences').delete().eq('id', id);
     sentences = sentences.filter(s => s.id !== id);
     renderSentenceList();
@@ -1511,10 +1649,12 @@
       item.style.gap = '4px';
       item.innerHTML = `
         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
-          <span class="word-item-toki" style="font-size:0.8rem;">${s.toki}</span>
+          <span class="word-item-toki" style="font-size:0.8rem;">${s.toki}${knownTag('sentence', s.id)}</span>
           <span style="display:flex;gap:4px;">
+            ${isAdmin ? `
             <button class="btn-delete" title="edit" onclick="editSentence('${s.id}')" style="color:var(--neon-cyan);">✎</button>
             <button class="btn-delete" onclick="deleteSentence('${s.id}')">✕</button>
+            ` : ''}
           </span>
         </div>
         <span class="word-item-en" style="font-size:0.72rem;">${s.translation}</span>
@@ -1578,6 +1718,7 @@
   }
 
   function editSentence(id) {
+    if (!requireAdmin()) return;
     const s = sentences.find(s => s.id === id);
     if (!s) return;
     document.getElementById('inputSentenceToki').value = s.toki;
@@ -1590,6 +1731,7 @@
   }
 
   async function updateSentence(id) {
+    if (!requireAdmin()) return;
     const toki = document.getElementById('inputSentenceToki').value.trim();
     const translation = document.getElementById('inputSentenceEn').value.trim();
     if (!toki || !translation) { showToast('fill in both fields!'); return; }
@@ -1606,7 +1748,13 @@
     showToast('sentence updated! 🌱');
   }
 
-  function sentAnswer(didKnow) { if (didKnow) sentKnown++; sentIndex++; updateSentenceCard(); }
+  function sentAnswer(didKnow) {
+    if (didKnow) sentKnown++;
+    const s = sentDeck[sentIndex];
+    if (s) saveProgress('sentence', s.id, didKnow ? 'known' : 'learning');
+    sentIndex++;
+    updateSentenceCard();
+  }
   function nextSentence() { sentIndex++; updateSentenceCard(); }
   function restartSentences() { initSentenceDeck(); }
 
@@ -1618,6 +1766,7 @@
   let grammarFlipped = false;
 
   async function addGrammar() {
+    if (!requireAdmin()) return;
     const rule = document.getElementById('inputRuleText').value.trim();
     const example = document.getElementById('inputRuleExample').value.trim();
     const translation = document.getElementById('inputRuleTranslation').value.trim();
@@ -1634,6 +1783,7 @@
   }
 
   async function deleteGrammar(id) {
+    if (!requireAdmin()) return;
     await sb.from('rules').delete().eq('id', id);
     rules = rules.filter(r => r.id !== id);
     renderGrammarList();
@@ -1651,10 +1801,12 @@
       item.style.gap = '4px';
       item.innerHTML = `
         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
-          <span class="word-item-toki" style="font-size:0.78rem;color:var(--neon-yellow);white-space:pre-wrap;">${r.rule}</span>
+          <span class="word-item-toki" style="font-size:0.78rem;color:var(--neon-yellow);white-space:pre-wrap;">${r.rule}${knownTag('rule', r.id)}</span>
           <span style="display:flex;gap:4px;">
+            ${isAdmin ? `
             <button class="btn-delete" title="edit" onclick="editGrammar('${r.id}')" style="color:var(--neon-cyan);">✎</button>
             <button class="btn-delete" onclick="deleteGrammar('${r.id}')">✕</button>
+            ` : ''}
           </span>
         </div>
         <span class="word-item-en" style="font-size:0.72rem;white-space:pre-wrap;">${r.translation}</span>
@@ -1665,6 +1817,7 @@
   }
 
   function editGrammar(id) {
+    if (!requireAdmin()) return;
     const r = rules.find(r => r.id === id);
     if (!r) return;
     document.getElementById('inputRuleText').value = r.rule;
@@ -1678,6 +1831,7 @@
   }
 
   async function updateGrammar(id) {
+    if (!requireAdmin()) return;
     const rule = document.getElementById('inputRuleText').value.trim();
     const example = document.getElementById('inputRuleExample').value.trim();
     const translation = document.getElementById('inputRuleTranslation').value.trim();
@@ -1750,7 +1904,13 @@
     }
   }
 
-  function grammarAnswer(didKnow) { if (didKnow) grammarKnown++; grammarIndex++; updateGrammarCard(); }
+  function grammarAnswer(didKnow) {
+    if (didKnow) grammarKnown++;
+    const r = grammarDeck[grammarIndex];
+    if (r) saveProgress('rule', r.id, didKnow ? 'known' : 'learning');
+    grammarIndex++;
+    updateGrammarCard();
+  }
   function nextGrammar() { grammarIndex++; updateGrammarCard(); }
   function restartGrammar() { initGrammarDeck(); }
 
@@ -1815,7 +1975,13 @@
     }
   }
 
-  function wordDeckAnswer(didKnow) { if (didKnow) wordDeckKnown++; wordDeckIndex++; updateWordDeckCard(); }
+  function wordDeckAnswer(didKnow) {
+    if (didKnow) wordDeckKnown++;
+    const w = wordDeck[wordDeckIndex];
+    if (w) saveProgress('word', w.id, didKnow ? 'known' : 'learning');
+    wordDeckIndex++;
+    updateWordDeckCard();
+  }
   function nextWordDeck() { wordDeckIndex++; updateWordDeckCard(); }
   function restartWordDeck() { initWordDeck(); }
 
@@ -1905,6 +2071,19 @@
 
   // ── INIT ────────────────────────────────────────────────
   randomGridColor();
+  renderAuthWidget();
+
+  sb.auth.onAuthStateChange(async (event, session) => {
+    currentUser = session?.user || null;
+    isAdmin = currentUser?.app_metadata?.is_admin === true;
+    await loadProgress();
+    renderAuthWidget();
+    if (words.length || sentences.length || rules.length) {
+      renderWordList();
+      renderSentenceList();
+      renderGrammarList();
+    }
+  });
 </script>
 </body>
 </html>
