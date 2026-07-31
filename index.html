@@ -870,21 +870,21 @@
             <span>words</span>
             <span class="toggle-count" id="countWords">0 cards</span>
           </button>
-          <div class="chapter-chips" id="chapterChipsWordsDeck"></div>
+          <div class="chapter-chips" id="chapterChipsWordsDeck" style="display:none;"></div>
         </div>
         <div>
           <button class="deck-toggle" id="toggleSentences" onclick="toggleFilter(this,'sentences')">
             <span>sentences</span>
             <span class="toggle-count" id="countSentences">0 cards</span>
           </button>
-          <div class="chapter-chips" id="chapterChipsSentencesDeck"></div>
+          <div class="chapter-chips" id="chapterChipsSentencesDeck" style="display:none;"></div>
         </div>
         <div>
           <button class="deck-toggle" id="toggleGrammar" onclick="toggleFilter(this,'grammar')">
             <span>grammar</span>
             <span class="toggle-count" id="countGrammar">0 cards</span>
           </button>
-          <div class="chapter-chips" id="chapterChipsGrammarDeck"></div>
+          <div class="chapter-chips" id="chapterChipsGrammarDeck" style="display:none;"></div>
         </div>
       </div>
       <button class="btn-start" onclick="startDeck()">start →</button>
@@ -1453,12 +1453,12 @@
 
   // ── DECK CONFIG ─────────────────────────────────────────
   let deckFilters = { words: false, sentences: false, grammar: false };
-  let deckChapterFilters = { words: 'all', sentences: 'all', grammar: 'all' };
+  let deckChapterFilters = { words: ['all'], sentences: ['all'], grammar: ['all'] };
   const deckChipContainers = { words: 'chapterChipsWordsDeck', sentences: 'chapterChipsSentencesDeck', grammar: 'chapterChipsGrammarDeck' };
 
   function matchesDeckChapter(type, item) {
     const f = deckChapterFilters[type];
-    return f === 'all' || Number(item.chapter) === Number(f);
+    return f.includes('all') || f.includes(String(item.chapter));
   }
 
   function renderChapterChips(containerId, type, chapters) {
@@ -1467,12 +1467,20 @@
     const current = deckChapterFilters[type];
     const chips = [{ value: 'all', label: 'all' }, ...chapters.map(c => ({ value: String(c), label: 'ch' + c }))];
     el.innerHTML = chips.map(c =>
-      `<button type="button" class="chapter-chip${c.value === current ? ' active' : ''}" onclick="onDeckChapterChange('${type}','${c.value}')">${c.label}</button>`
+      `<button type="button" class="chapter-chip${current.includes(c.value) ? ' active' : ''}" onclick="onDeckChapterChange('${type}','${c.value}')">${c.label}</button>`
     ).join('');
   }
 
   function onDeckChapterChange(type, value) {
-    deckChapterFilters[type] = value;
+    let filters = deckChapterFilters[type];
+    if (value === 'all') {
+      filters = ['all'];
+    } else {
+      filters = filters.filter(v => v !== 'all');
+      filters = filters.includes(value) ? filters.filter(v => v !== value) : [...filters, value];
+      if (filters.length === 0) filters = ['all'];
+    }
+    deckChapterFilters[type] = filters;
     renderChapterChips(deckChipContainers[type], type, allChapters());
     updateDeckCounts();
   }
@@ -1480,6 +1488,8 @@
   function toggleFilter(btn, type) {
     deckFilters[type] = !deckFilters[type];
     btn.classList.toggle('active', deckFilters[type]);
+    const chipsEl = document.getElementById(deckChipContainers[type]);
+    if (chipsEl) chipsEl.style.display = deckFilters[type] ? '' : 'none';
     const anyActive = Object.values(deckFilters).some(v => v);
     const startBtn = document.querySelector('#deckConfig .btn-start');
     startBtn.disabled = !anyActive;
@@ -1489,8 +1499,12 @@
 
   function showDeckConfig() {
     deckFilters = { words: false, sentences: false, grammar: false };
-    deckChapterFilters = { words: 'all', sentences: 'all', grammar: 'all' };
+    deckChapterFilters = { words: ['all'], sentences: ['all'], grammar: ['all'] };
     ['toggleWords','toggleSentences','toggleGrammar'].forEach(id => document.getElementById(id).classList.remove('active'));
+    Object.values(deckChipContainers).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
     const startBtn = document.querySelector('#deckConfig .btn-start');
     startBtn.disabled = true;
     startBtn.style.opacity = '0.3';
