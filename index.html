@@ -528,6 +528,33 @@
   }
   .deck-toggle.active .toggle-count { color: var(--neon-cyan); }
 
+  /* CHAPTER CHIPS */
+  .chapter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chapter-chip {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--muted2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chapter-chip:hover { color: var(--text); }
+  .chapter-chip.active {
+    border-color: rgba(123,143,255,0.5);
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px rgba(123,143,255,0.5);
+    box-shadow: 0 0 10px rgba(123,143,255,0.12);
+  }
+
   /* COMPLETION */
   .completion {
     text-align: center;
@@ -838,18 +865,27 @@
     <div id="deckConfig" style="padding:40px 0;">
       <div style="font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted2);text-align:center;margin-bottom:28px;">build your deck</div>
       <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:36px;">
-        <button class="deck-toggle" id="toggleWords" onclick="toggleFilter(this,'words')">
-          <span>words</span>
-          <span class="toggle-count" id="countWords">0 cards</span>
-        </button>
-        <button class="deck-toggle" id="toggleSentences" onclick="toggleFilter(this,'sentences')">
-          <span>sentences</span>
-          <span class="toggle-count" id="countSentences">0 cards</span>
-        </button>
-        <button class="deck-toggle" id="toggleGrammar" onclick="toggleFilter(this,'grammar')">
-          <span>grammar</span>
-          <span class="toggle-count" id="countGrammar">0 cards</span>
-        </button>
+        <div>
+          <button class="deck-toggle" id="toggleWords" onclick="toggleFilter(this,'words')">
+            <span>words</span>
+            <span class="toggle-count" id="countWords">0 cards</span>
+          </button>
+          <div class="chapter-chips" id="chapterChipsWordsDeck"></div>
+        </div>
+        <div>
+          <button class="deck-toggle" id="toggleSentences" onclick="toggleFilter(this,'sentences')">
+            <span>sentences</span>
+            <span class="toggle-count" id="countSentences">0 cards</span>
+          </button>
+          <div class="chapter-chips" id="chapterChipsSentencesDeck"></div>
+        </div>
+        <div>
+          <button class="deck-toggle" id="toggleGrammar" onclick="toggleFilter(this,'grammar')">
+            <span>grammar</span>
+            <span class="toggle-count" id="countGrammar">0 cards</span>
+          </button>
+          <div class="chapter-chips" id="chapterChipsGrammarDeck"></div>
+        </div>
       </div>
       <button class="btn-start" onclick="startDeck()">start →</button>
     </div>
@@ -972,7 +1008,17 @@
         <label class="input-label">english translation</label>
         <input class="input-field" id="inputSentenceEn" placeholder="e.g. I drink water" />
       </div>
+      <div class="input-group">
+        <label class="input-label">chapter</label>
+        <select class="select-field" id="inputSentenceChapterSelect" onchange="onChapterFieldSelect(this,'inputSentenceChapterNew')"></select>
+        <input class="input-field" id="inputSentenceChapterNew" type="number" min="1" placeholder="new chapter number" style="display:none;margin-top:6px;" />
+      </div>
       <button class="btn-add" onclick="addSentence()">+ add sentence</button>
+    </div>
+
+    <div class="input-group" style="max-width:220px;margin:20px auto 0;">
+      <label class="input-label" style="text-align:center;">study chapter</label>
+      <select class="select-field" id="chapterSelectSentence" onchange="onChapterChange(this.value)"></select>
     </div>
 
     <!-- Sentence flashcards -->
@@ -1036,7 +1082,17 @@
         <label class="input-label">translation / explanation</label>
         <input class="input-field" id="inputRuleTranslation" placeholder="e.g. I drink water — 'e' comes after the verb" />
       </div>
+      <div class="input-group">
+        <label class="input-label">chapter</label>
+        <select class="select-field" id="inputRuleChapterSelect" onchange="onChapterFieldSelect(this,'inputRuleChapterNew')"></select>
+        <input class="input-field" id="inputRuleChapterNew" type="number" min="1" placeholder="new chapter number" style="display:none;margin-top:6px;" />
+      </div>
       <button class="btn-add" onclick="addGrammar()" style="border-color:rgba(155,111,255,0.4);color:var(--neon-yellow);background:rgba(155,111,255,0.05);">+ add rule</button>
+    </div>
+
+    <div class="input-group" style="max-width:220px;margin:20px auto 0;">
+      <label class="input-label" style="text-align:center;">study chapter</label>
+      <select class="select-field" id="chapterSelectGrammar" onchange="onChapterChange(this.value)"></select>
     </div>
 
     <div id="grammarDeckArea" style="margin-top:28px; display:none;">
@@ -1105,7 +1161,17 @@
           <option value="other">other</option>
         </select>
       </div>
+      <div class="input-group">
+        <label class="input-label">chapter</label>
+        <select class="select-field" id="inputChapterSelect" onchange="onChapterFieldSelect(this,'inputChapterNew')"></select>
+        <input class="input-field" id="inputChapterNew" type="number" min="1" placeholder="new chapter number" style="display:none;margin-top:6px;" />
+      </div>
       <button class="btn-add" onclick="addWord()">+ add word to deck</button>
+    </div>
+
+    <div class="input-group" style="max-width:220px;margin:20px auto 0;">
+      <label class="input-label" style="text-align:center;">study chapter</label>
+      <select class="select-field" id="chapterSelectWord" onchange="onChapterChange(this.value)"></select>
     </div>
 
     <!-- Word-only flashcard deck -->
@@ -1200,6 +1266,74 @@
   let quizIndex = 0;
   let quizScore = 0;
   let quizDeck = [];
+  let selectedChapter = 'all';
+
+  function matchesChapter(item) {
+    return selectedChapter === 'all' || Number(item.chapter) === Number(selectedChapter);
+  }
+
+  function allChapters() {
+    const set = new Set([...words, ...sentences, ...rules].map(x => Number(x.chapter)).filter(c => !Number.isNaN(c)));
+    return [...set].sort((a, b) => a - b);
+  }
+
+  function populateChapterSelects() {
+    const chapters = allChapters();
+    const filterOptions = '<option value="all">all chapters</option>' + chapters.map(c => `<option value="${c}">chapter ${c}</option>`).join('');
+    ['chapterSelectWord', 'chapterSelectSentence', 'chapterSelectGrammar'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = filterOptions;
+      el.value = selectedChapter;
+    });
+
+    const deckChipMap = { chapterChipsWordsDeck: 'words', chapterChipsSentencesDeck: 'sentences', chapterChipsGrammarDeck: 'grammar' };
+    Object.entries(deckChipMap).forEach(([containerId, type]) => renderChapterChips(containerId, type, chapters));
+
+    const addOptions = chapters.map(c => `<option value="${c}">chapter ${c}</option>`).join('') + '<option value="new">+ new chapter</option>';
+    const addPairs = {
+      inputChapterSelect: 'inputChapterNew',
+      inputSentenceChapterSelect: 'inputSentenceChapterNew',
+      inputRuleChapterSelect: 'inputRuleChapterNew',
+    };
+    Object.entries(addPairs).forEach(([selectId, newInputId]) => {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const prevValue = el.value;
+      el.innerHTML = addOptions;
+      if (prevValue && [...el.options].some(o => o.value === prevValue)) el.value = prevValue;
+      const newInput = document.getElementById(newInputId);
+      if (newInput) newInput.style.display = el.value === 'new' ? '' : 'none';
+    });
+  }
+
+  function onChapterFieldSelect(selectEl, newInputId) {
+    const newInput = document.getElementById(newInputId);
+    newInput.style.display = selectEl.value === 'new' ? '' : 'none';
+    if (selectEl.value === 'new') newInput.focus();
+  }
+
+  function getChapterFromForm(selectId, newInputId, fallback = 1) {
+    const select = document.getElementById(selectId);
+    if (select.value === 'new') {
+      const v = parseInt(document.getElementById(newInputId).value, 10);
+      return v > 0 ? v : fallback;
+    }
+    const v = parseInt(select.value, 10);
+    return Number.isNaN(v) ? fallback : v;
+  }
+
+  function onChapterChange(value) {
+    selectedChapter = value;
+    populateChapterSelects();
+    updateDeckCounts();
+    renderWordList();
+    renderSentenceList();
+    renderGrammarList();
+    if (document.getElementById('wordDeckArea').style.display !== 'none') initWordDeck();
+    if (document.getElementById('sentenceDeckArea').style.display !== 'none') initSentenceDeck();
+    if (document.getElementById('grammarDeckArea').style.display !== 'none') initGrammarDeck();
+  }
 
   function shuffle(arr) {
     return [...arr].sort(() => Math.random() - 0.5);
@@ -1303,12 +1437,13 @@
     // fallback for preview/offline
     if (words.length === 0 && sentences.length === 0 && rules.length === 0) {
       words = [
-        { id:'p1', toki:'pona', meaning:'good, simple, peace', category:'adjective' },
-        { id:'p2', telo:'telo', toki:'telo', meaning:'water, liquid, fluid', category:'noun' },
-        { id:'p3', toki:'jan', meaning:'person, human, someone', category:'noun' },
-        { id:'p4', toki:'moku', meaning:'food, to eat, to drink', category:'verb' },
+        { id:'p1', toki:'pona', meaning:'good, simple, peace', category:'adjective', chapter:1 },
+        { id:'p2', telo:'telo', toki:'telo', meaning:'water, liquid, fluid', category:'noun', chapter:1 },
+        { id:'p3', toki:'jan', meaning:'person, human, someone', category:'noun', chapter:1 },
+        { id:'p4', toki:'moku', meaning:'food, to eat, to drink', category:'verb', chapter:1 },
       ];
     }
+    populateChapterSelects();
     renderWordList();
     renderSentenceList();
     renderGrammarList();
@@ -1318,6 +1453,29 @@
 
   // ── DECK CONFIG ─────────────────────────────────────────
   let deckFilters = { words: false, sentences: false, grammar: false };
+  let deckChapterFilters = { words: 'all', sentences: 'all', grammar: 'all' };
+  const deckChipContainers = { words: 'chapterChipsWordsDeck', sentences: 'chapterChipsSentencesDeck', grammar: 'chapterChipsGrammarDeck' };
+
+  function matchesDeckChapter(type, item) {
+    const f = deckChapterFilters[type];
+    return f === 'all' || Number(item.chapter) === Number(f);
+  }
+
+  function renderChapterChips(containerId, type, chapters) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const current = deckChapterFilters[type];
+    const chips = [{ value: 'all', label: 'all' }, ...chapters.map(c => ({ value: String(c), label: 'ch' + c }))];
+    el.innerHTML = chips.map(c =>
+      `<button type="button" class="chapter-chip${c.value === current ? ' active' : ''}" onclick="onDeckChapterChange('${type}','${c.value}')">${c.label}</button>`
+    ).join('');
+  }
+
+  function onDeckChapterChange(type, value) {
+    deckChapterFilters[type] = value;
+    renderChapterChips(deckChipContainers[type], type, allChapters());
+    updateDeckCounts();
+  }
 
   function toggleFilter(btn, type) {
     deckFilters[type] = !deckFilters[type];
@@ -1331,6 +1489,7 @@
 
   function showDeckConfig() {
     deckFilters = { words: false, sentences: false, grammar: false };
+    deckChapterFilters = { words: 'all', sentences: 'all', grammar: 'all' };
     ['toggleWords','toggleSentences','toggleGrammar'].forEach(id => document.getElementById(id).classList.remove('active'));
     const startBtn = document.querySelector('#deckConfig .btn-start');
     startBtn.disabled = true;
@@ -1338,9 +1497,14 @@
     startBtn.style.cursor = 'not-allowed';
     document.getElementById('deckConfig').style.display = 'block';
     document.getElementById('deckArea').style.display = 'none';
-    document.getElementById('countWords').textContent = words.length + ' cards';
-    document.getElementById('countSentences').textContent = sentences.length + ' cards';
-    document.getElementById('countGrammar').textContent = rules.length + ' cards';
+    populateChapterSelects();
+    updateDeckCounts();
+  }
+
+  function updateDeckCounts() {
+    document.getElementById('countWords').textContent = words.filter(w => matchesDeckChapter('words', w)).length + ' cards';
+    document.getElementById('countSentences').textContent = sentences.filter(s => matchesDeckChapter('sentences', s)).length + ' cards';
+    document.getElementById('countGrammar').textContent = rules.filter(r => matchesDeckChapter('grammar', r)).length + ' cards';
   }
 
   function startDeck() {
@@ -1352,9 +1516,9 @@
   // ── FLASHCARD ───────────────────────────────────────────
   function initDeck() {
     const allCards = [
-      ...(deckFilters.words ? words.map(w => ({ type: 'word', id: w.id, front: w.toki, back: w.meaning, category: w.category })) : []),
-      ...(deckFilters.sentences ? sentences.map(s => ({ type: 'sentence', id: s.id, front: s.toki, back: s.translation, category: 'sentence' })) : []),
-      ...(deckFilters.grammar ? rules.map(r => ({ type: 'rule', id: r.id, front: r.rule, back: r.translation, category: 'rule', example: r.example })) : []),
+      ...(deckFilters.words ? words.filter(w => matchesDeckChapter('words', w)).map(w => ({ type: 'word', id: w.id, front: w.toki, back: w.meaning, category: w.category })) : []),
+      ...(deckFilters.sentences ? sentences.filter(s => matchesDeckChapter('sentences', s)).map(s => ({ type: 'sentence', id: s.id, front: s.toki, back: s.translation, category: 'sentence' })) : []),
+      ...(deckFilters.grammar ? rules.filter(r => matchesDeckChapter('grammar', r)).map(r => ({ type: 'rule', id: r.id, front: r.rule, back: r.translation, category: 'rule', example: r.example })) : []),
     ];
     if (allCards.length === 0) {
       document.getElementById('cardScene').style.display = 'none';
@@ -1532,14 +1696,18 @@
     const toki = document.getElementById('inputToki').value.trim().toLowerCase();
     const meaning = document.getElementById('inputMeaning').value.trim();
     const category = document.getElementById('inputCategory').value;
+    const chapter = getChapterFromForm('inputChapterSelect', 'inputChapterNew');
     if (!toki || !meaning) { showToast('fill in both fields!'); return; }
     if (words.find(w => w.toki === toki)) { showToast('word already exists!'); return; }
-    const { data, error } = await sb.from('words').insert({ toki, meaning, category }).select().single();
+    const { data, error } = await sb.from('words').insert({ toki, meaning, category, chapter }).select().single();
     if (error) { showToast('error saving word 😕'); return; }
     words.push(data);
     document.getElementById('inputToki').value = '';
     document.getElementById('inputMeaning').value = '';
+    document.getElementById('inputChapterNew').value = '';
     renderWordList();
+    document.getElementById('inputChapterSelect').value = chapter;
+    document.getElementById('inputChapterNew').style.display = 'none';
     initDeck();
     showToast(`"${toki}" saved to your deck! 🌱`);
   }
@@ -1560,7 +1728,10 @@
     document.getElementById('inputToki').value = w.toki;
     document.getElementById('inputMeaning').value = w.meaning;
     document.getElementById('inputCategory').value = w.category;
-    const btn = document.querySelector('.btn-add');
+    document.getElementById('inputChapterSelect').value = w.chapter;
+    document.getElementById('inputChapterNew').value = '';
+    document.getElementById('inputChapterNew').style.display = 'none';
+    const btn = document.querySelector('#addSection .btn-add');
     btn.textContent = `✎ update "${w.toki}"`;
     btn.onclick = () => updateWord(id, w.toki);
     document.getElementById('inputMeaning').focus();
@@ -1571,16 +1742,20 @@
     if (!requireAdmin()) return;
     const meaning = document.getElementById('inputMeaning').value.trim();
     const category = document.getElementById('inputCategory').value;
+    const chapter = getChapterFromForm('inputChapterSelect', 'inputChapterNew');
     if (!meaning) { showToast('meaning cannot be empty!'); return; }
-    await sb.from('words').update({ meaning, category }).eq('id', id);
+    await sb.from('words').update({ meaning, category, chapter }).eq('id', id);
     const w = words.find(w => w.id === id);
-    if (w) { w.meaning = meaning; w.category = category; }
+    if (w) { w.meaning = meaning; w.category = category; w.chapter = chapter; }
     document.getElementById('inputToki').value = '';
     document.getElementById('inputMeaning').value = '';
-    const btn = document.querySelector('.btn-add');
+    document.getElementById('inputChapterNew').value = '';
+    document.getElementById('inputChapterNew').style.display = 'none';
+    const btn = document.querySelector('#addSection .btn-add');
     btn.textContent = '+ add word to deck';
     btn.onclick = addWord;
     renderWordList();
+    document.getElementById('inputChapterSelect').value = chapter;
     initDeck();
     showToast(`"${toki}" updated!`);
   }
@@ -1591,13 +1766,14 @@
   }
 
   function renderWordList() {
+    populateChapterSelects();
     const list = document.getElementById('wordList');
     list.innerHTML = '';
-    [...words].reverse().forEach(w => {
+    [...words].filter(matchesChapter).reverse().forEach(w => {
       const item = document.createElement('div');
       item.className = 'word-item';
       item.innerHTML = `
-        <span><span class="word-item-toki">${w.toki}</span> <span class="word-item-en">— ${w.meaning}</span>${knownTag('word', w.id)}</span>
+        <span><span class="word-item-toki">${w.toki}</span> <span class="word-item-en">— ${w.meaning}</span><span style="color:var(--muted);font-size:0.55rem;margin-left:6px;">ch ${w.chapter}</span>${knownTag('word', w.id)}</span>
         <span style="display:flex;gap:4px;">
           ${isAdmin ? `
           <button class="btn-delete" title="edit" onclick="editWord('${w.id}')" style="color:var(--neon-cyan);">✎</button>
@@ -1619,13 +1795,17 @@
     if (!requireAdmin()) return;
     const toki = document.getElementById('inputSentenceToki').value.trim();
     const translation = document.getElementById('inputSentenceEn').value.trim();
+    const chapter = getChapterFromForm('inputSentenceChapterSelect', 'inputSentenceChapterNew');
     if (!toki || !translation) { showToast('fill in both fields!'); return; }
-    const { data, error } = await sb.from('sentences').insert({ toki, translation }).select().single();
+    const { data, error } = await sb.from('sentences').insert({ toki, translation, chapter }).select().single();
     if (error) { showToast('error saving sentence 😕'); return; }
     sentences.push(data);
     document.getElementById('inputSentenceToki').value = '';
     document.getElementById('inputSentenceEn').value = '';
+    document.getElementById('inputSentenceChapterNew').value = '';
     renderSentenceList();
+    document.getElementById('inputSentenceChapterSelect').value = chapter;
+    document.getElementById('inputSentenceChapterNew').style.display = 'none';
     initSentenceDeck();
     showToast('sentence saved! 🌱');
   }
@@ -1639,9 +1819,11 @@
   }
 
   function renderSentenceList() {
+    populateChapterSelects();
     const list = document.getElementById('sentenceList');
     list.innerHTML = '';
-    [...sentences].reverse().forEach(s => {
+    const filtered = [...sentences].filter(matchesChapter);
+    filtered.reverse().forEach(s => {
       const item = document.createElement('div');
       item.className = 'word-item';
       item.style.flexDirection = 'column';
@@ -1649,7 +1831,7 @@
       item.style.gap = '4px';
       item.innerHTML = `
         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
-          <span class="word-item-toki" style="font-size:0.8rem;">${s.toki}${knownTag('sentence', s.id)}</span>
+          <span class="word-item-toki" style="font-size:0.8rem;">${s.toki}<span style="color:var(--muted);font-size:0.55rem;margin-left:6px;">ch ${s.chapter}</span>${knownTag('sentence', s.id)}</span>
           <span style="display:flex;gap:4px;">
             ${isAdmin ? `
             <button class="btn-delete" title="edit" onclick="editSentence('${s.id}')" style="color:var(--neon-cyan);">✎</button>
@@ -1661,12 +1843,13 @@
       `;
       list.appendChild(item);
     });
-    document.getElementById('sentenceDeckArea').style.display = sentences.length > 0 ? 'block' : 'none';
+    document.getElementById('sentenceDeckArea').style.display = filtered.length > 0 ? 'block' : 'none';
   }
 
   function initSentenceDeck() {
-    if (sentences.length === 0) return;
-    sentDeck = shuffle(sentences);
+    const pool = sentences.filter(matchesChapter);
+    if (pool.length === 0) { document.getElementById('sentenceDeckArea').style.display = 'none'; return; }
+    sentDeck = shuffle(pool);
     sentIndex = 0;
     sentKnown = 0;
     sentFlipped = false;
@@ -1723,6 +1906,9 @@
     if (!s) return;
     document.getElementById('inputSentenceToki').value = s.toki;
     document.getElementById('inputSentenceEn').value = s.translation;
+    document.getElementById('inputSentenceChapterSelect').value = s.chapter;
+    document.getElementById('inputSentenceChapterNew').value = '';
+    document.getElementById('inputSentenceChapterNew').style.display = 'none';
     const btn = document.querySelector('#sentencesSection .btn-add');
     btn.textContent = `✎ update sentence`;
     btn.onclick = () => updateSentence(id);
@@ -1734,16 +1920,20 @@
     if (!requireAdmin()) return;
     const toki = document.getElementById('inputSentenceToki').value.trim();
     const translation = document.getElementById('inputSentenceEn').value.trim();
+    const chapter = getChapterFromForm('inputSentenceChapterSelect', 'inputSentenceChapterNew');
     if (!toki || !translation) { showToast('fill in both fields!'); return; }
-    await sb.from('sentences').update({ toki, translation }).eq('id', id);
+    await sb.from('sentences').update({ toki, translation, chapter }).eq('id', id);
     const s = sentences.find(s => s.id === id);
-    if (s) { s.toki = toki; s.translation = translation; }
+    if (s) { s.toki = toki; s.translation = translation; s.chapter = chapter; }
     document.getElementById('inputSentenceToki').value = '';
     document.getElementById('inputSentenceEn').value = '';
+    document.getElementById('inputSentenceChapterNew').value = '';
+    document.getElementById('inputSentenceChapterNew').style.display = 'none';
     const btn = document.querySelector('#sentencesSection .btn-add');
     btn.textContent = '+ add sentence';
     btn.onclick = addSentence;
     renderSentenceList();
+    document.getElementById('inputSentenceChapterSelect').value = chapter;
     initSentenceDeck();
     showToast('sentence updated! 🌱');
   }
@@ -1770,14 +1960,18 @@
     const rule = document.getElementById('inputRuleText').value.trim();
     const example = document.getElementById('inputRuleExample').value.trim();
     const translation = document.getElementById('inputRuleTranslation').value.trim();
+    const chapter = getChapterFromForm('inputRuleChapterSelect', 'inputRuleChapterNew');
     if (!rule || !translation) { showToast('fill in rule and translation!'); return; }
-    const { data, error } = await sb.from('rules').insert({ rule, example, translation }).select().single();
+    const { data, error } = await sb.from('rules').insert({ rule, example, translation, chapter }).select().single();
     if (error) { showToast('error saving rule 😕'); return; }
     rules.push(data);
     document.getElementById('inputRuleText').value = '';
     document.getElementById('inputRuleExample').value = '';
     document.getElementById('inputRuleTranslation').value = '';
+    document.getElementById('inputRuleChapterNew').value = '';
     renderGrammarList();
+    document.getElementById('inputRuleChapterSelect').value = chapter;
+    document.getElementById('inputRuleChapterNew').style.display = 'none';
     initGrammarDeck();
     showToast('grammar rule saved! 🌱');
   }
@@ -1791,9 +1985,11 @@
   }
 
   function renderGrammarList() {
+    populateChapterSelects();
     const list = document.getElementById('grammarList');
     list.innerHTML = '';
-    [...rules].reverse().forEach(r => {
+    const filtered = [...rules].filter(matchesChapter);
+    filtered.reverse().forEach(r => {
       const item = document.createElement('div');
       item.className = 'word-item';
       item.style.flexDirection = 'column';
@@ -1801,7 +1997,7 @@
       item.style.gap = '4px';
       item.innerHTML = `
         <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
-          <span class="word-item-toki" style="font-size:0.78rem;color:var(--neon-yellow);white-space:pre-wrap;">${r.rule}${knownTag('rule', r.id)}</span>
+          <span class="word-item-toki" style="font-size:0.78rem;color:var(--neon-yellow);white-space:pre-wrap;">${r.rule}<span style="color:var(--muted);font-size:0.55rem;margin-left:6px;">ch ${r.chapter}</span>${knownTag('rule', r.id)}</span>
           <span style="display:flex;gap:4px;">
             ${isAdmin ? `
             <button class="btn-delete" title="edit" onclick="editGrammar('${r.id}')" style="color:var(--neon-cyan);">✎</button>
@@ -1813,7 +2009,7 @@
       `;
       list.appendChild(item);
     });
-    document.getElementById('grammarDeckArea').style.display = rules.length > 0 ? 'block' : 'none';
+    document.getElementById('grammarDeckArea').style.display = filtered.length > 0 ? 'block' : 'none';
   }
 
   function editGrammar(id) {
@@ -1823,6 +2019,9 @@
     document.getElementById('inputRuleText').value = r.rule;
     document.getElementById('inputRuleExample').value = r.example || '';
     document.getElementById('inputRuleTranslation').value = r.translation;
+    document.getElementById('inputRuleChapterSelect').value = r.chapter;
+    document.getElementById('inputRuleChapterNew').value = '';
+    document.getElementById('inputRuleChapterNew').style.display = 'none';
     const btn = document.querySelector('#grammarSection .btn-add');
     btn.textContent = `✎ update grammar card`;
     btn.onclick = () => updateGrammar(id);
@@ -1835,24 +2034,29 @@
     const rule = document.getElementById('inputRuleText').value.trim();
     const example = document.getElementById('inputRuleExample').value.trim();
     const translation = document.getElementById('inputRuleTranslation').value.trim();
+    const chapter = getChapterFromForm('inputRuleChapterSelect', 'inputRuleChapterNew');
     if (!rule || !translation) { showToast('fill in rule and translation!'); return; }
-    await sb.from('rules').update({ rule, example, translation }).eq('id', id);
+    await sb.from('rules').update({ rule, example, translation, chapter }).eq('id', id);
     const r = rules.find(r => r.id === id);
-    if (r) { r.rule = rule; r.example = example; r.translation = translation; }
+    if (r) { r.rule = rule; r.example = example; r.translation = translation; r.chapter = chapter; }
     document.getElementById('inputRuleText').value = '';
     document.getElementById('inputRuleExample').value = '';
     document.getElementById('inputRuleTranslation').value = '';
+    document.getElementById('inputRuleChapterNew').value = '';
+    document.getElementById('inputRuleChapterNew').style.display = 'none';
     const btn = document.querySelector('#grammarSection .btn-add');
     btn.textContent = '+ add grammar card';
     btn.onclick = addGrammar;
     renderGrammarList();
+    document.getElementById('inputRuleChapterSelect').value = chapter;
     initGrammarDeck();
     showToast('grammar card updated! 🌱');
   }
 
   function initGrammarDeck() {
-    if (rules.length === 0) return;
-    grammarDeck = shuffle(rules);
+    const pool = rules.filter(matchesChapter);
+    if (pool.length === 0) { document.getElementById('grammarDeckArea').style.display = 'none'; return; }
+    grammarDeck = shuffle(pool);
     grammarIndex = 0;
     grammarKnown = 0;
     grammarFlipped = false;
@@ -1921,8 +2125,9 @@
   let wordDeckFlipped = false;
 
   function initWordDeck() {
-    if (words.length === 0) { document.getElementById('wordDeckArea').style.display = 'none'; return; }
-    wordDeck = shuffle(words);
+    const pool = words.filter(matchesChapter);
+    if (pool.length === 0) { document.getElementById('wordDeckArea').style.display = 'none'; return; }
+    wordDeck = shuffle(pool);
     wordDeckIndex = 0;
     wordDeckKnown = 0;
     wordDeckFlipped = false;

@@ -59,3 +59,10 @@ create policy "delete own progress" on public.progress for delete using (auth.ui
 -- Authentication → Providers → Email in the Supabase dashboard: if
 -- "Confirm email" is on, new users must click an email link before they can
 -- log in. Worth turning off for this small app to avoid signup friction.
+
+-- ── Chapters ──────────────────────────────────────────────────────────────
+-- Lets content be grouped into chapters so learners can study a subset.
+-- Existing rows default to chapter 1; admin can re-assign via edit.
+alter table public.words add column chapter integer not null default 1;
+alter table public.sentences add column chapter integer not null default 1;
+alter table public.rules add column chapter integer not null default 1;
