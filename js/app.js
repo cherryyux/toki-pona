@@ -73,8 +73,9 @@
 
   // ---------------------------------------------------------------- router
   function route() {
-    const parts = (location.hash.replace(/^#\/?/, '') || 'book').split('/');
-    const [sec, arg] = parts;
+    const h = location.hash.replace(/^#\/?/, '').replace(/\//g, '-') || 'book';
+    const m = h.match(/^([a-z]+)(?:-(\d+))?$/) || [];
+    const sec = m[1] === 'phrases' ? 'book' : m[1], arg = m[1] === 'phrases' ? 'phrases' : m[2];
     $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === sec));
     window.scrollTo(0, 0);
     if (sec === 'book' && arg === 'phrases') return renderPhrases();
@@ -84,7 +85,7 @@
     if (sec === 'lessons') return renderMyIndex();
     if (sec === 'cards') return renderCards();
     if (sec === 'dictionary') return renderDictionary();
-    location.hash = '#/book';
+    location.hash = '#book';
   }
 
   // ---------------------------------------------------------------- book: index
@@ -92,7 +93,7 @@
     document.title = 'Book · toki pona';
     const rows = PU.lessons.map(L => {
       const meta = L.words.length ? `${L.words.length} words` : (L.exercises.length ? `${L.exercises.length} exercises` : '');
-      return `<li><a class="row ${P.book[L.n] ? 'done' : ''}" href="#/book/${L.n}">
+      return `<li><a class="row ${P.book[L.n] ? 'done' : ''}" href="#book-${L.n}">
         <span class="num">${L.n}</span><span class="title">${L.title.replace(/^pi$/, '<i>pi</i>').replace(/ la$/, ' <i>la</i>')}</span><span class="meta">${meta}</span></a></li>`;
     }).join('');
     const done = Object.values(P.book).filter(Boolean).length;
@@ -103,8 +104,8 @@
         <div class="byline">Sonja Lang · first English edition, 2014 · public domain</div>
         <p class="lede">The original lessons, word for word. Mark a lesson done and its words go into your cards.</p>
         <div class="split">
-          <a class="chip" href="#/book/phrases">phrase book</a>
-          <a class="chip" href="#/dictionary">official dictionary</a>
+          <a class="chip" href="#phrases">phrase book</a>
+          <a class="chip" href="#dictionary">official dictionary</a>
           <span class="chip" style="cursor:default">${done} / ${PU.lessons.length} done</span>
         </div>
       </section>
@@ -170,7 +171,7 @@
   // ---------------------------------------------------------------- book: lesson
   function renderBookLesson(n) {
     const L = PU.lessons.find(l => l.n === n);
-    if (!L) { location.hash = '#/book'; return; }
+    if (!L) { location.hash = '#book'; return; }
     document.title = `Lesson ${n} · toki pona`;
     const hasEn = L.sections.some(s => s.title === 'Examples' || s.title === 'Story');
     const body = L.sections.map(s => {
@@ -185,13 +186,13 @@
       }
       return h + `<div class="prose">${renderNodes(s.nodes, { story: s.title === 'Story' })}</div>`;
     }).join('');
-    const prev = n > 1 ? `<a class="btn ghost" href="#/book/${n - 1}">← ${n - 1}</a>` : '<span></span>';
-    const next = n < PU.lessons.length ? `<a class="btn" href="#/book/${n + 1}">lesson ${n + 1} →</a>` : `<a class="btn" href="#/dictionary">dictionary →</a>`;
+    const prev = n > 1 ? `<a class="btn ghost" href="#book-${n - 1}">← ${n - 1}</a>` : '<span></span>';
+    const next = n < PU.lessons.length ? `<a class="btn" href="#book-${n + 1}">lesson ${n + 1} →</a>` : `<a class="btn" href="#dictionary">dictionary →</a>`;
     const newWords = PU.dictionary.filter(e => (PU.unlock[e.word] || 19) === n).length;
     view.innerHTML = `
       <article class="lesson">
         <header class="lesson-head">
-          <div class="eyebrow"><a href="#/book" style="text-decoration:none">the book</a> · lesson ${n}</div>
+          <div class="eyebrow"><a href="#book" style="text-decoration:none">the book</a> · lesson ${n}</div>
           <h1>${L.title.replace(/^pi$/, '<i>pi</i>').replace(/ la$/, ' <i>la</i>')}</h1>
           ${hasEn ? `<div class="tools"><button class="chip" id="hideEn">hide English</button></div>` : ''}
         </header>
@@ -224,7 +225,7 @@
     document.title = 'Phrase book · toki pona';
     view.innerHTML = `
       <header class="lesson-head">
-        <div class="eyebrow"><a href="#/book" style="text-decoration:none">the book</a> · part 3</div>
+        <div class="eyebrow"><a href="#book" style="text-decoration:none">the book</a> · part 3</div>
         <h1>Phrase Book</h1>
       </header>
       <div class="tbl two" style="margin-top:24px">${PU.phrases.map(p => `<div class="tr"><div><i>${esc(p.tp)}</i></div><div>${esc(p.en)}</div></div>`).join('')}</div>`;
@@ -305,7 +306,7 @@
 
     const stage = $('#stage');
     if (!unlocked.length) {
-      stage.innerHTML = `<div class="empty"><div class="big">no cards yet</div>Finish a lesson in the <a href="#/book">book</a> or in <a href="#/lessons">lessons</a> and its words show up here.<br>Or unlock all ${PU.dictionary.length} words above.</div>`;
+      stage.innerHTML = `<div class="empty"><div class="big">no cards yet</div>Finish a lesson in the <a href="#book">book</a> or in <a href="#lessons">lessons</a> and its words show up here.<br>Or unlock all ${PU.dictionary.length} words above.</div>`;
       return;
     }
     let reviewed = 0;
@@ -361,7 +362,7 @@
     }
     next();
     document.onkeydown = ev => {
-      if (!location.hash.startsWith('#/cards') || ev.target.matches('input, textarea')) return;
+      if (!/^#\/?cards/.test(location.hash) || ev.target.matches('input, textarea')) return;
       if (ev.key === ' ') { ev.preventDefault(); next.flip && next.flip(); }
       if (['1', '2', '3', '4'].includes(ev.key) && !$('#grades')?.hidden) next.grade && next.grade(+ev.key - 1);
     };
@@ -376,14 +377,14 @@
         <h1>Short lessons</h1>
         <p class="lede">${esc(MINE.about)}</p>
       </section>
-      <ul class="rows">${MINE.lessons.map(L => `<li><a class="row ${P.mine[L.n] ? 'done' : ''}" href="#/lessons/${L.n}">
+      <ul class="rows">${MINE.lessons.map(L => `<li><a class="row ${P.mine[L.n] ? 'done' : ''}" href="#lessons-${L.n}">
         <span class="num">${L.n}</span><span class="title">${L.title.replace(/\b(li|e|mi|sina|pi|la)\b(?![^<]*>)/g, '<i>$1</i>')}</span><span class="meta">with book lesson ${L.pu}</span></a></li>`).join('')}
         <li><div class="row locked"><span class="num">…</span><span class="title muted">more coming</span><span class="meta"></span></div></li></ul>`;
   }
 
   function renderMyLesson(n) {
     const L = MINE.lessons.find(l => l.n === n);
-    if (!L) { location.hash = '#/lessons'; return; }
+    if (!L) { location.hash = '#lessons'; return; }
     document.title = `${L.title} · toki pona`;
     const pts = L.points.map(p => `
       <div class="point"><h3>${p.title.replace(/\b(li|e|mi|sina|ni|pi|la)\b/g, '<i>$1</i>')}</h3>
@@ -393,7 +394,7 @@
     view.innerHTML = `
       <article>
         <header class="lesson-head">
-          <div class="eyebrow"><a href="#/lessons" style="text-decoration:none">lessons</a> · ${n} · goes with <a href="#/book/${L.pu}">book lesson ${L.pu}</a></div>
+          <div class="eyebrow"><a href="#lessons" style="text-decoration:none">lessons</a> · ${n} · goes with <a href="#book-${L.pu}">book lesson ${L.pu}</a></div>
           <h1>${L.title.replace(/\b(li|e|mi|sina)\b/g, '<i>$1</i>')}</h1>
           <div class="prose" style="margin-top:16px">${L.intro.map(p => `<p class="lede" style="margin-top:0">${p}</p>`).join('')}</div>
         </header>
@@ -402,7 +403,7 @@
         <div class="player" id="player"></div>
         <div class="lesson-foot">
           <button class="btn done-btn ${P.mine[n] ? 'is-done' : ''}" id="doneBtn">${P.mine[n] ? '✓ done' : 'mark as done'}</button>
-          <div style="display:flex;gap:8px">${n > 1 ? `<a class="btn ghost" href="#/lessons/${n - 1}">← ${n - 1}</a>` : ''}${nextL ? `<a class="btn" href="#/lessons/${n + 1}">lesson ${n + 1} →</a>` : `<a class="btn" href="#/book/${L.pu}">read book lesson ${L.pu} →</a>`}</div>
+          <div style="display:flex;gap:8px">${n > 1 ? `<a class="btn ghost" href="#lessons-${n - 1}">← ${n - 1}</a>` : ''}${nextL ? `<a class="btn" href="#lessons-${n + 1}">lesson ${n + 1} →</a>` : `<a class="btn" href="#book-${L.pu}">read book lesson ${L.pu} →</a>`}</div>
         </div>
       </article>`;
     const setDone = v => {

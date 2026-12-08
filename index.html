@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toki pona</title>
+<meta name="claude:search" content="A Toki Pona learning app on a dark ground with periwinkle sitelen pona glyphs. Read the 19 lessons of Toki Pona: The Language of Good, try its exercises, take short practice lessons, review the 120 words as spaced-repetition flashcards, and search the official dictionary. A language course, flashcard deck and conlang textbook in one.">
 <meta name="theme-color" content="#030303">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,16 +13,16 @@
 </head>
 <body>
 <header class="top">
-  <a class="mark" href="#/book" aria-label="toki pona — home">
+  <a class="mark" href="#book" aria-label="toki pona — home">
     <span class="g" style="-webkit-mask-image:url(glyphs/toki.png);mask-image:url(glyphs/toki.png)"></span>
     <span class="g" style="-webkit-mask-image:url(glyphs/pona.png);mask-image:url(glyphs/pona.png)"></span>
     <span class="mark-text">toki pona</span>
   </a>
   <nav class="nav" aria-label="Sections">
-    <a href="#/book" data-nav="book">book</a>
-    <a href="#/lessons" data-nav="lessons">lessons</a>
-    <a href="#/cards" data-nav="cards">cards <span class="due-dot" id="dueDot" hidden></span></a>
-    <a href="#/dictionary" data-nav="dictionary">dictionary</a>
+    <a href="#book" data-nav="book">book</a>
+    <a href="#lessons" data-nav="lessons">lessons</a>
+    <a href="#cards" data-nav="cards">cards <span class="due-dot" id="dueDot" hidden></span></a>
+    <a href="#dictionary" data-nav="dictionary">dictionary</a>
   </nav>
 </header>
 
@@ -29,7 +30,7 @@
 
 <footer class="foot">
   <span>Book: <i>Toki Pona: The Language of Good</i> by Sonja Lang (2014 English edition, public domain).</span>
-  <a href="flash.html">old flashcards →</a>
+  <a href="https://cherryyux.github.io/toki-pona/flash.html">old flashcards →</a>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
