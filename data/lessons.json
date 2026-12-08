@@ -1,0 +1,198 @@
+{
+ "about": "Short lessons written for this app. Each one follows the topic of the matching lesson in the book, explains it a different way, and ends with practice.",
+ "lessons": [
+  {
+   "n": 1,
+   "pu": 1,
+   "title": "Sounds and syllables",
+   "intro": [
+    "Toki Pona has 14 letters and every word is built from the same small set of syllables. Learn how they sound once and you can read any word out loud."
+   ],
+   "points": [
+    {
+     "title": "Five pure vowels",
+     "html": "<i>a e i o u</i> always sound the same, like in Spanish or Italian. They never glide the way English vowels do: <i>o</i> is a clean 'oh', not 'ow'.",
+     "examples": [["<i>pona</i>", "POH-nah"], ["<i>telo</i>", "TEH-loh"]]
+    },
+    {
+     "title": "j sounds like y",
+     "html": "The nine consonants are <i>j k l m n p s t w</i>. All of them sound as in English except <i>j</i>, which is the English 'y' in 'yes'.",
+     "examples": [["<i>jan</i>", "yahn"], ["<i>jo</i>", "yoh"]]
+    },
+    {
+     "title": "One simple syllable shape",
+     "html": "A syllable is an optional consonant plus a vowel, and it may end in <i>n</i>. Four combinations never appear: <i>ji</i>, <i>ti</i>, <i>wo</i> and <i>wu</i>. Inside a word, <i>n</i> is never followed by another <i>n</i> or by <i>m</i>.",
+     "examples": [["<i>ku-lu-pu</i>", "three open syllables"], ["<i>sin</i>", "a syllable ending in n"]]
+    },
+    {
+     "title": "Stress the first syllable",
+     "html": "Every word is stressed at the start. Say the first syllable a little louder or longer.",
+     "examples": [["<i>SO-we-li</i>", "not so-WE-li"], ["<i>KA-la-ma</i>", "not ka-LA-ma"]]
+    },
+    {
+     "title": "Always lowercase",
+     "html": "Toki Pona words are written in small letters, even at the start of a sentence. Capitals are only for names.",
+     "examples": [["<i>toki pona li pona.</i>", "Toki Pona is good."]]
+    }
+   ],
+   "exercises": [
+    {"type": "choose", "prompt": "How do you say <i>jan</i>?", "options": ["yahn", "jan, as in January", "zhahn"], "answer": 0},
+    {"type": "choose", "prompt": "Which syllable is stressed in <i>soweli</i>?", "options": ["SO-we-li", "so-WE-li", "so-we-LI"], "answer": 0},
+    {"type": "choose", "prompt": "Which of these could NOT be a Toki Pona word?", "options": ["kute", "tiko", "sina", "pona"], "answer": 1, "explain": "<i>ti</i> never appears in Toki Pona."},
+    {"type": "choose", "prompt": "Which of these could NOT be a Toki Pona word?", "options": ["lawa", "wuta", "nena", "seli"], "answer": 1, "explain": "<i>wu</i> never appears in Toki Pona."},
+    {"type": "choose", "prompt": "<i>kon</i> sounds closest to which English word?", "options": ["cone", "con", "coin"], "answer": 0},
+    {"type": "choose", "prompt": "How many letters does Toki Pona use?", "options": ["14", "20", "26"], "answer": 0},
+    {"type": "choose", "prompt": "Which one is written correctly?", "options": ["toki pona li pona.", "Toki Pona Li Pona.", "Toki pona li pona."], "answer": 0}
+   ]
+  },
+  {
+   "n": 2,
+   "pu": 2,
+   "title": "A li B",
+   "intro": [
+    "The most basic sentence says that one thing is another thing. You put the subject first, then <i>li</i>, then what you are saying about it.",
+    "<i>li</i> has no translation. It only marks where the subject ends. There is also no word for 'is' or 'are', no 'a' or 'the', and no plural."
+   ],
+   "points": [
+    {
+     "title": "li splits subject and predicate",
+     "html": "Read <i>li</i> as a pause: <i>[subject] li [what it is]</i>.",
+     "examples": [["<i>soweli li ijo.</i>", "An animal is a thing."], ["<i>ni li kili.</i>", "This is a fruit."]]
+    },
+    {
+     "title": "No articles, no plural",
+     "html": "<i>jan</i> can be 'a person', 'the person' or 'people'. The situation tells you which one.",
+     "examples": [["<i>jan li meli.</i>", "The person is a woman. / The people are women."]]
+    },
+    {
+     "title": "ni points at things",
+     "html": "<i>ni</i> means 'this' or 'that'. It works as a subject like any other noun.",
+     "examples": [["<i>ni li lipu.</i>", "This is a document."]]
+    }
+   ],
+   "exercises": [
+    {"type": "build", "prompt": "This is a person.", "answer": "ni li jan.", "extra": ["kili"]},
+    {"type": "choose", "prompt": "What does <i>soweli li meli.</i> mean?", "options": ["The animal is female.", "The woman is an animal.", "Animals and women."], "answer": 0},
+    {"type": "fill", "prompt": "<i>lipu ___ ijo.</i>", "en": "A document is a thing.", "options": ["li", "ni", "jan"], "answer": 0},
+    {"type": "build", "prompt": "The fruit is a thing.", "answer": "kili li ijo.", "extra": ["ni", "jan"]},
+    {"type": "choose", "prompt": "What is <i>li</i> for?", "options": ["It separates the subject from the rest", "It means 'not'", "It makes a word plural"], "answer": 0},
+    {"type": "choose", "prompt": "<i>jan</i> can mean…", "options": ["a person, the person, or people", "only 'one person'", "only 'people'"], "answer": 0},
+    {"type": "build", "prompt": "That is an animal.", "answer": "ni li soweli.", "extra": ["meli"]}
+   ]
+  },
+  {
+   "n": 3,
+   "pu": 3,
+   "title": "Describing things",
+   "intro": [
+    "Describing words come after the thing they describe, the opposite of English. Two plain words often add up to one English word.",
+    "A describing word can also stand alone after <i>li</i> to make a sentence."
+   ],
+   "points": [
+    {
+     "title": "Thing first, description second",
+     "html": "Start with the thing you mean, then narrow it down.",
+     "examples": [["<i>tomo lili</i>", "small building → hut"], ["<i>telo suli</i>", "big water → sea, lake"], ["<i>jan pona</i>", "good person → friend"]]
+    },
+    {
+     "title": "Description after li",
+     "html": "Put the describing word after <i>li</i> to say what something is like.",
+     "examples": [["<i>kili li pona.</i>", "Fruit is good."], ["<i>tomo li suli.</i>", "The building is big."]]
+    },
+    {
+     "title": "A noun can describe too",
+     "html": "A second noun can describe the first one, a bit like English 'of'.",
+     "examples": [["<i>tomo soweli</i>", "animal building → barn, kennel"], ["<i>telo kili</i>", "fruit liquid → juice"]]
+    },
+    {
+     "title": "Phrase or sentence?",
+     "html": "Without <i>li</i> you have a phrase. With <i>li</i> you have a sentence.",
+     "examples": [["<i>soweli lili</i>", "a small animal"], ["<i>soweli li lili.</i>", "The animal is small."]]
+    }
+   ],
+   "exercises": [
+    {"type": "choose", "prompt": "What is <i>telo suli</i>?", "options": ["sea, lake", "a little water", "a water building"], "answer": 0},
+    {"type": "build", "prompt": "The building is big.", "answer": "tomo li suli.", "extra": ["lili"]},
+    {"type": "choose", "prompt": "Which one means 'a small animal'?", "options": ["soweli lili", "lili soweli", "soweli li lili."], "answer": 0, "explain": "The third one is a full sentence: 'The animal is small.'"},
+    {"type": "fill", "prompt": "<i>kili ___ pona.</i>", "en": "Fruit is good.", "options": ["li", "lili", "telo"], "answer": 0},
+    {"type": "build", "prompt": "a friend ('good person')", "answer": "jan pona", "extra": ["li", "suli"]},
+    {"type": "choose", "prompt": "<i>tomo telo</i> is most likely…", "options": ["a bathroom", "a big house", "a sea"], "answer": 0},
+    {"type": "build", "prompt": "The water is good.", "answer": "telo li pona.", "extra": ["tomo"]}
+   ]
+  },
+  {
+   "n": 4,
+   "pu": 4,
+   "title": "mi and sina",
+   "intro": [
+    "<i>mi</i> (I, we) and <i>sina</i> (you) get one special rule: when either one is the whole subject, you leave out <i>li</i>."
+   ],
+   "points": [
+    {
+     "title": "No li after a lone mi or sina",
+     "html": "Every other subject still needs <i>li</i>.",
+     "examples": [["<i>mi wawa.</i>", "I am strong."], ["<i>sina pona.</i>", "You're good."], ["<i>mije li wawa.</i>", "The man is strong."]]
+    },
+    {
+     "title": "After a noun they mean my, our, your",
+     "html": "Put <i>mi</i> or <i>sina</i> after a noun to say whose it is.",
+     "examples": [["<i>tomo mi</i>", "my house, our house"], ["<i>kulupu sina</i>", "your community"]]
+    },
+    {
+     "title": "mi can be plural",
+     "html": "<i>mi</i> covers both 'I' and 'we'. Context decides.",
+     "examples": [["<i>mi sin.</i>", "I'm new. / We're new."]]
+    }
+   ],
+   "exercises": [
+    {"type": "fill", "prompt": "<i>mi ___ suli.</i>", "en": "I am big.", "options": ["li", "(nothing)"], "answer": 1},
+    {"type": "fill", "prompt": "<i>mije ___ wawa.</i>", "en": "The man is strong.", "options": ["li", "(nothing)"], "answer": 0},
+    {"type": "build", "prompt": "You are new.", "answer": "sina sin.", "extra": ["li"]},
+    {"type": "build", "prompt": "My community is strong.", "answer": "kulupu mi li wawa.", "extra": ["sina"]},
+    {"type": "choose", "prompt": "What does <i>lipu sina</i> mean?", "options": ["your document", "you are a document", "you and a document"], "answer": 0},
+    {"type": "choose", "prompt": "How do you say 'I am a man'?", "options": ["mi mije.", "mi li mije.", "mije mi."], "answer": 0, "explain": "<i>mije mi</i> would mean 'my man'."},
+    {"type": "build", "prompt": "This is your house.", "answer": "ni li tomo sina.", "extra": ["mi"]}
+   ]
+  },
+  {
+   "n": 5,
+   "pu": 5,
+   "title": "Doing things: e",
+   "intro": [
+    "To say that someone does something to something, add the object after <i>e</i>: <i>[subject] li [verb] e [object].</i>",
+    "Verbs have no tense. The same sentence works for past, present and future."
+   ],
+   "points": [
+    {
+     "title": "e comes before the object",
+     "html": "<i>e</i> marks the thing that the action is done to. A lone <i>mi</i> or <i>sina</i> still drops <i>li</i>.",
+     "examples": [["<i>jan li moku e kili.</i>", "The person eats fruit."], ["<i>mi toki e ni.</i>", "I say this."]]
+    },
+    {
+     "title": "No tense",
+     "html": "Add time words later if you need them. Most of the time context is enough.",
+     "examples": [["<i>mi moku.</i>", "I eat. / I ate. / I'll eat."]]
+    },
+    {
+     "title": "The object is optional",
+     "html": "Leave out <i>e</i> and the object when it doesn't matter what is being acted on.",
+     "examples": [["<i>soweli li moku.</i>", "The animal is eating."]]
+    },
+    {
+     "title": "Verbs double as nouns",
+     "html": "The same word can be the action or the thing.",
+     "examples": [["<i>toki</i>", "to speak · speech, language"], ["<i>moku</i>", "to eat · food"]]
+    }
+   ],
+   "exercises": [
+    {"type": "build", "prompt": "I eat fruit.", "answer": "mi moku e kili.", "extra": ["li"]},
+    {"type": "fill", "prompt": "<i>sina pali ___ tomo.</i>", "en": "You build a house.", "options": ["e", "li", "mi"], "answer": 0},
+    {"type": "build", "prompt": "The woman knows the man.", "answer": "meli li sona e mije.", "extra": ["mi"]},
+    {"type": "fill", "prompt": "<i>jan ___ kute.</i>", "en": "The person listens.", "options": ["li", "e"], "answer": 0},
+    {"type": "choose", "prompt": "What does <i>kulupu li jo e lipu.</i> mean?", "options": ["The community has a document.", "The document has a community.", "The community is a document."], "answer": 0},
+    {"type": "choose", "prompt": "<i>mi moku.</i> can mean…", "options": ["I eat, I ate, or I will eat", "only 'I ate'", "my food"], "answer": 0, "explain": "'my food' would be <i>moku mi</i>."},
+    {"type": "build", "prompt": "You speak a good language.", "answer": "sina toki e toki pona.", "extra": ["li"]}
+   ]
+  }
+ ]
+}
