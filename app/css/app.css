@@ -165,6 +165,23 @@ b { color: var(--beam); }
 .sc { font-size: .55rem; color: var(--muted); }
 .label { font-size: .6rem; color: var(--muted); }
 
+/* ---------- account bar (like the guest banner on the original site) ---------- */
+.authbar {
+  max-width: calc(var(--maxw) - 40px); margin: 20px auto 0; padding: 10px 14px;
+  border: 1px solid var(--border); background: var(--card-bg); border-radius: 10px;
+  font-size: .62rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.authbar:empty { display: none; }
+.authbar b { color: var(--beam); font-weight: 400; }
+.authbar .btn { padding: 6px 10px; font-size: .58rem; color: var(--peri); white-space: nowrap; }
+.authbar .warn { color: #ffb4c8; }
+.authrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; width: 100%; }
+.authform { width: 100%; display: grid; gap: 10px; margin-top: 10px; }
+.authform label { display: grid; gap: 4px; }
+.authform .field { font-size: 13px; }
+.authacts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.authform .small { margin: 0; font-size: .6rem; }
+
 /* ---------- hero ---------- */
 .hero { padding: 12px 0 0; }
 .hero .byline { margin-top: 12px; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
@@ -351,6 +368,7 @@ b { color: var(--beam); }
   .dock .mobile-title { display: block; text-align: center; font-family: var(--display); font-size: .9rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--silver); text-shadow: 0 0 14px rgba(255,255,255,.7); text-decoration: none; }
   .dock .mobile-title span { color: var(--peri); }
   main { padding: 22px 16px 30px; }
+  .authbar { margin: 14px 16px 0; }
   .foot { padding-bottom: 140px; }
   .row { grid-template-columns: 30px 1fr; padding: 12px 14px; }
   .row .meta { grid-column: 2; text-align: left; margin-top: -8px; }

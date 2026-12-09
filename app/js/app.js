@@ -8,10 +8,12 @@
   // ---------------------------------------------------------------- state
   const KEY = 'tokipona.v1';
   const DAY = 864e5;
-  const blank = () => ({ book: {}, mine: {}, srs: {}, newDay: { date: '', n: 0 }, settings: { dir: 'tp-en', perDay: 10, unlockAll: false } });
+  const blank = () => ({ book: {}, mine: {}, srs: {}, ts: {}, u: 0, newDay: { date: '', n: 0 }, settings: { dir: 'tp-en', perDay: 10, unlockAll: false } });
   let P = blank();
   try { P = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); P.settings = Object.assign(blank().settings, P.settings); } catch (e) { /* fresh start */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* storage full or blocked */ } updateDueDot(); };
+  const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* storage full or blocked */ } };
+  const save = () => { P.u = Date.now(); saveLocal(); updateDueDot(); Sync.push(); };
+  const stamp = key => { P.ts = P.ts || {}; P.ts[key] = Date.now(); };
 
   let PU = null, MINE = null;
   const view = document.getElementById('view');
@@ -72,7 +74,7 @@
   }
 
   // ---------------------------------------------------------------- router
-  function route() {
+  function route(keep) {
     const h = location.hash.replace(/^#\/?/, '').replace(/\//g, '-') || 'intro';
     const m = h.match(/^([a-z]+)(?:-(\d+))?$/) || [];
     const sec = m[1] === 'phrases' ? 'book' : m[1], arg = m[1] === 'phrases' ? 'phrases' : m[2];
@@ -81,7 +83,7 @@
     $('#app').hidden = intro;
     $('#dock').hidden = intro;
     $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === sec));
-    window.scrollTo(0, 0);
+    if (keep !== true) window.scrollTo(0, 0);
     if (intro) { document.title = 'toki pona'; return; }
     if (sec === 'book' && arg === 'phrases') return renderPhrases();
     if (sec === 'book' && arg) return renderBookLesson(+arg);
@@ -218,7 +220,7 @@
     });
     $('#doneBtn').onclick = () => {
       const before = unlockedWords().length;
-      P.book[n] = !P.book[n]; save();
+      P.book[n] = !P.book[n]; stamp('book:' + n); save();
       const added = unlockedWords().length - before;
       renderBookLesson(n);
       if (P.book[n]) toast(added > 0 ? `lesson ${n} done · ${added} words added to cards` : `lesson ${n} done`);
@@ -355,7 +357,7 @@
       $$('[data-g]', grades).forEach(b => b.onclick = ev => { ev.stopPropagation(); grade(+b.dataset.g); });
       function grade(g) {
         const isNew = !P.srs[w];
-        P.srs[w] = schedule(P.srs[w], g);
+        P.srs[w] = { ...schedule(P.srs[w], g), t: Date.now() };
         if (isNew) { if (P.newDay.date !== today()) P.newDay = { date: today(), n: 0 }; P.newDay.n++; }
         save();
         reviewed++;
@@ -413,7 +415,7 @@
       </article>`;
     const setDone = v => {
       const before = unlockedWords().length;
-      P.mine[n] = v; save();
+      P.mine[n] = v; stamp('mine:' + n); save();
       const added = unlockedWords().length - before;
       const b = $('#doneBtn'); b.classList.toggle('is-done', v); b.textContent = v ? '✓ done' : 'mark as done';
       if (v) toast(added > 0 ? `done · ${added} words added to cards` : 'lesson done');
@@ -493,13 +495,130 @@
     show();
   }
 
+  // ---------------------------------------------------------------- account + cloud sync
+  // Same Supabase project and accounts as the flashcard site; progress lives in public.app_progress.
+  const Sync = (() => {
+    const URL_ = 'https://mxzdksvnwipvqdsrgmll.supabase.co';
+    const KEY_ = 'sb_publishable_DFfD-1s7YPIeOj2x_a0Ivg_jHQwQkMC';
+    const LIVE = /github\.io$|^localhost$|^127\./.test(location.hostname);
+    let sb = null, user = null, ready = true, timer = 0, mode = 'login', open = false, busy = false;
+    try { if (LIVE && window.supabase) sb = window.supabase.createClient(URL_, KEY_); } catch (e) { sb = null; }
+
+    function merge(a, b) {
+      const out = blank();
+      const newer = (a.u || 0) >= (b.u || 0) ? a : b;
+      out.settings = Object.assign(blank().settings, newer.settings);
+      out.u = Math.max(a.u || 0, b.u || 0);
+      const ta = a.ts || {}, tb = b.ts || {};
+      for (const k of new Set([...Object.keys(ta), ...Object.keys(tb)])) out.ts[k] = Math.max(ta[k] || 0, tb[k] || 0);
+      for (const part of ['book', 'mine']) {
+        const pa = a[part] || {}, pb = b[part] || {};
+        for (const n of new Set([...Object.keys(pa), ...Object.keys(pb)])) {
+          const x = ta[part + ':' + n] || 0, y = tb[part + ':' + n] || 0;
+          out[part][n] = x === y ? !!(pa[n] || pb[n]) : (x > y ? !!pa[n] : !!pb[n]);
+        }
+      }
+      const sa = a.srs || {}, sb2 = b.srs || {};
+      for (const w of new Set([...Object.keys(sa), ...Object.keys(sb2)])) {
+        const x = sa[w], y = sb2[w];
+        out.srs[w] = !x ? y : !y ? x : ((x.t || 0) === (y.t || 0) ? ((x.r || 0) >= (y.r || 0) ? x : y) : ((x.t || 0) > (y.t || 0) ? x : y));
+      }
+      const da = a.newDay || {}, db = b.newDay || {};
+      out.newDay = da.date === db.date ? { date: da.date || '', n: Math.max(da.n || 0, db.n || 0) } : ((da.date || '') > (db.date || '') ? da : db);
+      return out;
+    }
+
+    async function pull() {
+      if (!sb || !user || !ready || busy) return;
+      busy = true;
+      try {
+        const { data, error } = await sb.from('app_progress').select('data').eq('user_id', user.id).maybeSingle();
+        if (error) return fail(error);
+        if (data && data.data) {
+          const before = JSON.stringify(P);
+          P = merge(P, data.data);
+          if (JSON.stringify(P) !== before) { saveLocal(); updateDueDot(); if (!$('#app').hidden && !/^#?\/?cards/.test(location.hash)) route(true); }
+        }
+        await upload();
+      } finally { busy = false; }
+    }
+    async function upload() {
+      if (!sb || !user || !ready) return;
+      const { error } = await sb.from('app_progress').upsert({ user_id: user.id, data: P, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (error) fail(error);
+    }
+    function push() { if (!sb || !user || !ready) return; clearTimeout(timer); timer = setTimeout(upload, 1200); }
+    function fail(error) {
+      const m = String((error && (error.message || error.code)) || '');
+      if (/app_progress|does not exist|42P01|PGRST205|schema cache/i.test(m)) { ready = false; render(); }
+      else toast("couldn't sync — saved on this device");
+    }
+
+    const name = () => (user && user.user_metadata && user.user_metadata.username) || (user && user.email) || '';
+    function render() {
+      const bar = $('#authbar');
+      if (!bar) return;
+      if (!LIVE) { bar.innerHTML = `<span>browsing as guest — progress is saved on this device only</span><span class="muted">log in works on the live site</span>`; return; }
+      if (!sb) { bar.innerHTML = `<span>offline — progress is saved on this device</span>`; return; }
+      if (user) {
+        bar.innerHTML = `<span>logged in as <b>${esc(name())}</b>${ready ? ' · progress syncs' : ' · <span class="warn">cloud saving is not set up yet</span>'}</span><button class="btn ghost" id="logout">log out</button>`;
+        $('#logout').onclick = async () => { await sb.auth.signOut(); toast('logged out'); };
+        return;
+      }
+      bar.innerHTML = `<div class="authrow"><span>browsing as guest — your progress is saved on this device only</span><button class="btn" id="openAuth">${open ? 'close' : "log in — it's free"}</button></div>
+        <form class="authform" id="authForm" ${open ? '' : 'hidden'}>
+          ${mode === 'signup' ? `<label><span class="label">username</span><input class="field" id="aUser" autocomplete="username" placeholder="e.g. jan_pona"></label>` : ''}
+          <label><span class="label">email</span><input class="field" id="aEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label><span class="label">password</span><input class="field" id="aPass" type="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" placeholder="password"></label>
+          <div class="authacts"><button class="btn primary" type="submit">${mode === 'signup' ? "+ sign up (it's free)" : '→ log in'}</button>
+          <button class="btn ghost" type="button" id="aToggle">${mode === 'signup' ? 'already have an account? log in' : "need an account? sign up — it's free"}</button></div>
+          <p class="small muted">Same account as the flashcard site.</p>
+        </form>`;
+      $('#openAuth').onclick = () => { open = !open; render(); if (open) $('#aEmail').focus(); };
+      $('#aToggle').onclick = () => { mode = mode === 'signup' ? 'login' : 'signup'; render(); };
+      $('#authForm').onsubmit = async ev => {
+        ev.preventDefault();
+        const email = $('#aEmail').value.trim(), password = $('#aPass').value;
+        if (!email || !password) { toast('fill in email and password!'); return; }
+        if (mode === 'signup') {
+          const username = $('#aUser').value.trim();
+          if (!username) { toast('pick a username!'); return; }
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+          if (error) { toast(error.message); return; }
+          if (!data.session) { toast('check your email to confirm, then log in'); mode = 'login'; render(); return; }
+          toast(`welcome, ${username}!`);
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) { toast(error.message); return; }
+          toast('welcome back!');
+        }
+        open = false;
+      };
+    }
+
+    function start() {
+      render();
+      if (!sb) return;
+      sb.auth.onAuthStateChange((event, session) => {
+        const was = user && user.id;
+        user = session ? session.user : null;
+        if (!user) ready = true;
+        render();
+        if (user && user.id !== was) setTimeout(pull, 0);
+      });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+    }
+    return { push, start };
+  })();
+
   // ---------------------------------------------------------------- boot
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => route());
   // offline + installable on the real site (service workers are not available in previews)
   if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
     try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available */ }
   }
   if (!location.hash || location.hash === '#intro') route();
+  Sync.start();
   loadData().then(() => { route(); updateDueDot(); }).catch(err => {
     view.innerHTML = `<div class="empty"><div class="big">couldn't load the lessons</div>${esc(err.message)}</div>`;
   });
