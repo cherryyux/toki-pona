@@ -4,34 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toki pona</title>
-<meta name="claude:search" content="A Toki Pona learning app on a dark ground with periwinkle sitelen pona glyphs. Read the 19 lessons of Toki Pona: The Language of Good, try its exercises, take short practice lessons, review the 120 words as spaced-repetition flashcards, and search the official dictionary. A language course, flashcard deck and conlang textbook in one.">
+<meta name="claude:search" content="A Toki Pona learning app on a near-black ground with faint hand-drawn sitelen pona glyphs and a glowing toki pona wordmark. Start from an intro screen, read the 19 lessons of Toki Pona: The Language of Good, try its exercises, take short practice lessons, review the 120 words as spaced-repetition flashcards, and search the official dictionary. A language course, flashcard deck and conlang textbook in one.">
 <meta name="theme-color" content="#030303">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="toki pona">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="top">
-  <a class="mark" href="#book" aria-label="toki pona — home">
-    <span class="g" style="-webkit-mask-image:url(glyphs/toki.png);mask-image:url(glyphs/toki.png)"></span>
-    <span class="g" style="-webkit-mask-image:url(glyphs/pona.png);mask-image:url(glyphs/pona.png)"></span>
-    <span class="mark-text">toki pona</span>
-  </a>
-  <nav class="nav" aria-label="Sections">
-    <a href="#book" data-nav="book">book</a>
-    <a href="#lessons" data-nav="lessons">lessons</a>
-    <a href="#cards" data-nav="cards">cards <span class="due-dot" id="dueDot" hidden></span></a>
-    <a href="#dictionary" data-nav="dictionary">dictionary</a>
-  </nav>
-</header>
 
-<main id="view" tabindex="-1"></main>
+<section class="landing" id="landing" hidden>
+  <div class="landing-logo">toki<span>pona</span></div>
+  <div class="landing-sub">the language of good</div>
+  <div class="landing-about">
+    <p><strong>toki pona</strong> is a minimalist constructed language created by Canadian linguist Sonja Lang in 2001. It is designed to be as simple as possible — the entire language has only <strong>~137 words</strong>.</p>
+    <div class="landing-divider"></div>
+    <p>The name means <strong>"good language"</strong> or <strong>"simple language"</strong>. By reducing vocabulary to the bare essentials, toki pona encourages speakers to think about the fundamental nature of things and express complex ideas through simple building blocks.</p>
+    <div class="landing-divider"></div>
+    <p>It takes most people just <strong>a few weeks</strong> to learn. This app will guide you through the book, short lessons and every word — one step at a time.</p>
+  </div>
+  <a class="btn-start" href="#book" id="start">o kama sona →</a>
+</section>
 
-<footer class="foot">
-  <span>Book: <i>Toki Pona: The Language of Good</i> by Sonja Lang (2014 English edition, public domain).</span>
-  <a href="https://cherryyux.github.io/toki-pona/flash.html">old flashcards →</a>
-</footer>
+<div class="app" id="app" hidden>
+  <main id="view" tabindex="-1"></main>
+  <footer class="foot">
+    <span>Book: <i>Toki Pona: The Language of Good</i> by Sonja Lang (2014 English edition, public domain).</span>
+    <a href="https://cherryyux.github.io/toki-pona/flash.html">old flashcards →</a>
+  </footer>
+</div>
+
+<nav class="dock" id="dock" aria-label="Sections" hidden>
+  <div class="dock-row">
+    <div class="dock-group">
+      <a class="tab" href="#book" data-nav="book">book</a>
+      <a class="tab" href="#lessons" data-nav="lessons">lessons</a>
+    </div>
+    <a class="logo" href="#intro" aria-label="toki pona — intro">toki<span>pona</span></a>
+    <div class="dock-group right">
+      <a class="tab" href="#cards" data-nav="cards">cards<span class="due-dot" data-due hidden></span></a>
+      <a class="tab" href="#dictionary" data-nav="dictionary">dictionary</a>
+    </div>
+  </div>
+  <div class="mobile-row">
+    <a class="tab" href="#book" data-nav="book">book</a>
+    <a class="tab" href="#lessons" data-nav="lessons">lessons</a>
+    <a class="tab" href="#cards" data-nav="cards">cards<span class="due-dot" data-due hidden></span></a>
+    <a class="tab" href="#dictionary" data-nav="dictionary">dictionary</a>
+  </div>
+  <a class="mobile-title" href="#intro">toki<span>pona</span></a>
+</nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

@@ -53,9 +53,9 @@
   const unlockedWords = () => PU.dictionary.map(e => e.word).filter(isUnlocked);
   const dueWords = () => Object.entries(P.srs).filter(([, s]) => s.d <= Date.now()).map(([w]) => w);
   function updateDueDot() {
-    const dot = $('#dueDot');
-    if (!dot || !PU) return;
-    dot.hidden = !(dueWords().length || newLeft() > 0 && unlockedWords().some(w => !P.srs[w]));
+    if (!PU) return;
+    const show = dueWords().length || (newLeft() > 0 && unlockedWords().some(w => !P.srs[w]));
+    $$('[data-due]').forEach(d => { d.hidden = !show; });
   }
   const newLeft = () => {
     if (P.newDay.date !== today()) return P.settings.perDay;
@@ -73,11 +73,16 @@
 
   // ---------------------------------------------------------------- router
   function route() {
-    const h = location.hash.replace(/^#\/?/, '').replace(/\//g, '-') || 'book';
+    const h = location.hash.replace(/^#\/?/, '').replace(/\//g, '-') || 'intro';
     const m = h.match(/^([a-z]+)(?:-(\d+))?$/) || [];
     const sec = m[1] === 'phrases' ? 'book' : m[1], arg = m[1] === 'phrases' ? 'phrases' : m[2];
-    $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === sec));
+    const intro = sec === 'intro';
+    $('#landing').hidden = !intro;
+    $('#app').hidden = intro;
+    $('#dock').hidden = intro;
+    $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === sec));
     window.scrollTo(0, 0);
+    if (intro) { document.title = 'toki pona'; return; }
     if (sec === 'book' && arg === 'phrases') return renderPhrases();
     if (sec === 'book' && arg) return renderBookLesson(+arg);
     if (sec === 'book') return renderBookIndex();
@@ -490,6 +495,11 @@
 
   // ---------------------------------------------------------------- boot
   window.addEventListener('hashchange', route);
+  // offline + installable on the real site (service workers are not available in previews)
+  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
+    try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available */ }
+  }
+  if (!location.hash || location.hash === '#intro') route();
   loadData().then(() => { route(); updateDueDot(); }).catch(err => {
     view.innerHTML = `<div class="empty"><div class="big">couldn't load the lessons</div>${esc(err.message)}</div>`;
   });
